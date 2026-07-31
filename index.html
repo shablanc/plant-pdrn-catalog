@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>식물성 PDRN 제품 정리</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --moss: #3f4a3c;
+    --moss-dark: #2a332a;
+    --sage: #8a9a7e;
+    --cream: #f6f4ec;
+    --paper: #fbfaf5;
+    --line: #dedbc9;
+    --clay: #b8815a;
+    --ink: #23241f;
+    --muted: #8b8a7a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Noto Sans KR', sans-serif;
+    line-height: 1.6;
+    padding-bottom: 80px;
+  }
+
+  header {
+    padding: 64px 24px 40px;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+  }
+
+  header .eyebrow {
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    color: var(--sage);
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  header h1 {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--moss-dark);
+    margin-bottom: 10px;
+  }
+
+  header p {
+    font-size: 14px;
+    color: var(--muted);
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* 대분류 탭 */
+  .main-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 40px auto 0;
+    max-width: 500px;
+    padding: 0 24px;
+  }
+
+  .main-tab {
+    flex: 1;
+    text-align: center;
+    padding: 16px 20px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--muted);
+    transition: all 0.2s ease;
+  }
+
+  .main-tab.active {
+    background: var(--moss);
+    border-color: var(--moss);
+    color: var(--paper);
+  }
+
+  .main-tab:not(.active):hover {
+    border-color: var(--sage);
+    color: var(--moss-dark);
+  }
+
+  main {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 48px 24px 0;
+  }
+
+  .category-section {
+    display: none;
+  }
+
+  .category-section.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .subcategory-block {
+    margin-bottom: 56px;
+  }
+
+  .subcategory-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--moss-dark);
+  }
+
+  .subcategory-header h2 {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 22px;
+    color: var(--moss-dark);
+    font-weight: 700;
+  }
+
+  .subcategory-header .count {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  /* 빈 슬롯 (제품 추가 전 placeholder) */
+  .product-slot {
+    background: var(--paper);
+    border: 1.5px dashed var(--line);
+    border-radius: 12px;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--muted);
+    transition: border-color 0.2s ease;
+  }
+
+  .product-slot:hover {
+    border-color: var(--sage);
+  }
+
+  .product-slot .plus {
+    font-size: 28px;
+    color: var(--sage);
+    font-weight: 300;
+    line-height: 1;
+  }
+
+  .product-slot .label {
+    font-size: 13px;
+  }
+
+  /* 실제 제품 카드가 들어갈 때 사용할 구조 (참고용, 현재는 비활성) */
+  .product-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .product-card .thumb {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: var(--cream);
+  }
+
+  .product-card .body {
+    padding: 14px 16px 16px;
+  }
+
+  .product-card .brand {
+    font-size: 12px;
+    color: var(--sage);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .product-card .name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  .product-card .meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .product-card .link {
+    display: inline-block;
+    font-size: 12px;
+    color: var(--clay);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid var(--clay);
+  }
+
+  footer {
+    text-align: center;
+    padding: 40px 24px 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Plant-Derived PDRN</div>
+  <h1>식물성 PDRN 제품 정리</h1>
+  <p>스킨케어와 헤어/두피 카테고리별로 정리한 식물성 PDRN 함유 제품 아카이브</p>
+</header>
+
+<div class="main-tabs">
+  <div class="main-tab active" data-target="skincare">스킨케어</div>
+  <div class="main-tab" data-target="hair">헤어/두피</div>
+</div>
+
+<main>
+
+  <!-- 대분류 1: 스킨케어 -->
+  <section class="category-section active" id="skincare">
+
+    <div class="subcategory-block" data-subcategory="mist">
+      <div class="subcategory-header">
+        <h2>미스트</h2>
+        <span class="count">1개</span>
+      </div>
+      <div class="product-grid">
+        <div class="product-card">
+          <div class="thumb">
+            <img src="images/isoi-rose-pdrn-mist.png" alt="아이소이 브라이트닝 미스트(PDRN 안색토닝 미스트) 100ml" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+          <div class="body">
+            <div class="brand">아이소이</div>
+            <div class="name">브라이트닝 미스트(PDRN 안색토닝 미스트) 100ml</div>
+            <div class="meta">장미 PDRN</div>
+            <a class="link" href="https://www.isoi.co.kr/product/goods_detail?ct=&goods_no=6221" target="_blank" rel="noopener">공식몰 바로가기</a>
+          </div>
+        </div>
+        <div class="product-slot">
+          <span class="plus">+</span>
+          <span class="label">제품 추가 예정</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="subcategory-block" data-subcategory="essence">
+      <div class="subcategory-header">
+        <h2>에센스</h2>
+        <span class="count">3개</span>
+      </div>
+      <div class="product-grid">
+        <div class="product-card">
+          <div class="thumb">
+            <img src="images/vt-pdrn-essence-100.png" alt="VT코스메틱 피디알엔 에센스 100" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+          <div class="body">
+            <div class="brand">VT코스메틱</div>
+            <div class="name">피디알엔 에센스 100</div>
+            <div class="meta">산삼 유래 PDRN</div>
+            <a class="link" href="https://vt-cosmetics.com/product/detail.html?product_no=1038&cate_no=326&display_group=1" target="_blank" rel="noopener">공식몰 바로가기</a>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="thumb">
+            <img src="images/celladix-banana-pdrn-serum.png" alt="셀라딕스 바나나 PDRN 2X 세럼" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+          <div class="body">
+            <div class="brand">셀라딕스</div>
+            <div class="name">바나나 PDRN 2X 세럼</div>
+            <div class="meta">바나나 PDRN</div>
+            <a class="link" href="https://celladix.co.kr/product/detail.html?product_no=171&cate_no=24&display_group=1" target="_blank" rel="noopener">공식몰 바로가기</a>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="thumb">
+            <img src="images/isoi-rose-pdrn-serum.png" alt="아이소이 브라이트닝 세럼(로즈PDRN 잡티세럼) 15ml" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+          <div class="body">
+            <div class="brand">아이소이</div>
+            <div class="name">브라이트닝 세럼(로즈PDRN 잡티세럼) 15ml</div>
+            <div class="meta">장미 PDRN</div>
+            <a class="link" href="https://www.isoi.co.kr/product/goods_detail?ct=&goods_no=5442" target="_blank" rel="noopener">공식몰 바로가기</a>
+          </div>
+        </div>
+        <div class="product-slot">
+          <span class="plus">+</span>
+          <span class="label">제품 추가 예정</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="subcategory-block" data-subcategory="ampoule">
+      <div class="subcategory-header">
+        <h2>앰플</h2>
+        <span class="count">3개</span>
+      </div>
+      <div class="product-grid">
+        <div class="product-card">
+          <div class="thumb">
+            <img src="images/vt-r5-pdrn-ampoule.png" alt="VT코스메틱 R5 PDRN 퍼밍 앰플" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+          <div class="body">
+            <div class="brand">VT코스메틱</div>
+            <div class="name">R5 PDRN 퍼밍 앰플</div>
+            <div class="meta">산삼 유래 PDRN</div>
+            <a class="link" href="https://vt-cosmetics.com/product/detail.html?product_no=1668&cate_no=326&display_group=1" target="_blank" rel="noopener">공식몰 바로가기</a>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="thumb">
+            <img src="images/isntree-gim-pdrn-ampoule.png" alt="이니스프리 김 PDRN 하이드로 바운시 앰플 50ml" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+          <div class="body">
+            <div class="brand">이니스프리</div>
+            <div class="name">김 PDRN 하이드로 바운시 앰플 50ml</div>
+            <div class="meta">김 PDRN</div>
+            <a class="link" href="https://isntree.com/product/%EA%B9%80-pdrn-%ED%95%98%EC%9D%B4%EB%93%9C%EB%A1%9C-%EB%B0%94%EC%9A%B4%EC%8B%9C-%EC%95%B0%ED%94%8C-50ml/415/category/68/display/1/" target="_blank" rel="noopener">공식몰 바로가기</a>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="thumb">
+            <img src="images/innisfree-retinol-greentea-pdrn-ampoule.png" alt="이니스프리 레티놀 그린티 PDRN 스킨부스터 앰플 25ml" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+          <div class="body">
+            <div class="brand">이니스프리</div>
+            <div class="name">레티놀 그린티 PDRN 스킨부스터 앰플 25ml</div>
+            <div class="meta">그린티 PDRN</div>
+            <a class="link" href="https://www.amoremall.com/kr/ko/product/detail?onlineProdSn=62227&onlineProdCode=131170000499" target="_blank" rel="noopener">공식몰 바로가기</a>
+          </div>
+        </div>
+        <div class="product-slot">
+          <span class="plus">+</span>
+          <span class="label">제품 추가 예정</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="subcategory-block" data-subcategory="cream">
+      <div class="subcategory-header">
+        <h2>크림</h2>
+        <span class="count">8개</span>
+      </div>
+      <div class="product-grid">
+        <div class="product-card">
+          <div class="thumb">
+            <img src="images/vt-pdrn-capsule-cream-100.png" alt="VT코스메틱 피디알엔 캡슐 크림 100" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+          <div class="body">
+            <div class="brand">VT코스메틱</div>
+            <div class="name">피디알엔 캡슐 크림 100</div>
+            <div class="meta">산삼 유래 PDRN</div>
+            <a class="link" href="https://vt-cosmetics.com/product/detail.html?product_no=1843&cate_no=326&display_group=1" target="_blank" rel="noopener">공식몰 바로가기</a>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="thumb">
+            <img src="images/isntree-gim-pdrn-sleep-mask.png" alt="이니스프리 김 PDRN 딥 슬립 마스크 80ml" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+          <div class="body">
+            <div class="brand">이니스프리</div>
+            <div class="name">김 PDRN 딥 슬립 마스크 80ml</div>
+            <div class="meta">김 PDRN</div>
+            <a class="link" href="https://isntree.com/product/%EA%B9%80-pdrn-%EB%94%A5-%EC%8A%AC%EB%A6%BD-%EB%A7%88%EC%8A%A4%ED%81%AC-80ml/416/category/58/display/1/" target="_blank" rel="noopener">공식몰 바로가기</a>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="thumb">
+            <img src="images/clinique-smart-collagen-pdrn-cream.png" alt="크리니크 스마트 콜라겐 PDRN 크림" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+          <div class="body">
+            <div class="brand">크리니크</div>
+            <div class="name">스마트 콜라겐 PDRN 크림</div>
+            <div class="meta">시카 식물 PDRN</div>
+            <a class="link" href="https://www.clinique.com/product/1687/147254/skincare/moisturizers/clinique-smart-clinical-repairtm-collagen-pdrn-cream" target="_blank" rel="noopener">공식몰 바로가기</a>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="thumb">
+            <img src="images/lancome-absolue-longevity-cream.png" alt="랑콤 압솔뤼 롱지비티 더 소프트 크림" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+          <div class="body">
+            <div class="brand">랑콤</div>
+            <div class="name">압솔뤼 롱지비티 더 소프트 크림</div>
+            <div class="meta">장미PDRN</div>
+            <a class="link" href="https://www.lancome.co.kr/kr/%EC%8A%A4%ED%82%A8%EC%BC%80%EC%96%B4/%ED%94%84%EB%A6%AC%EB%AF%B8%EC%97%84-%EC%8A%A4%ED%82%A8%EC%BC%80%EC%96%B4/%EC%95%95%EC%86%94%EB%A4%BC/A03792-LAC.html" target="_blank" rel="noopener">공식몰 바로가기</a>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="thumb">
+            <img src="images/fromzero-ex-pdrn-glow-cream.png" alt="프롬제로 이엑스-피디알엔 글로우 크림 100ml" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+          <div class="body">
+            <div class="brand">프롬제로</div>
+            <div class="name">이엑스-피디알엔 글로우 크림 100ml</div>
+            <div class="meta">브로콜리 PDRN</div>
+            <a class="link" href="https://fromzerolab.com/18/?idx=11" target="_blank" rel="noopener">공식몰 바로가기</a>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="thumb">
+            <img src="images/deardahlia-daily-defense-pdrn-bb-cream.png" alt="디어달리아 데일리 디펜스 PDRN BB크림" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+          <div class="body">
+            <div class="brand">디어달리아</div>
+            <div class="name">데일리 디펜스 PDRN BB크림</div>
+            <div class="meta">병풀 PDRN</div>
+            <a class="link" href="https://deardahlia.kr/product/10-off-%EB%8D%B0%EC%9D%BC%EB%A6%AC-%EB%94%94%ED%8E%9C%EC%8A%A4-pdrn-bb%ED%81%AC%EB%A6%BC/890/" target="_blank" rel="noopener">공식몰 바로가기</a>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="thumb">
+            <img src="images/agbeauty-rejuviderma-pdrn1600-egf-cream.png" alt="리쥬비더마 PDRN 1600 EGF CREAM" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+          <div class="body">
+            <div class="brand">안국약품(AG뷰티-브랜드등록X)</div>
+            <div class="name">리쥬비더마 PDRN 1600 EGF CREAM</div>
+            <div class="meta">지치 PDRN</div>
+            <a class="link" href="https://agbeautylab.co.kr/product/detail.html?product_no=56&cate_no=55&display_group=1" target="_blank" rel="noopener">공식몰 바로가기</a>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="thumb">
+            <img src="images/deepsolve-plumping-shot-ampoule-pdrn.png" alt="딥솔브 플럼핑 샷 앰플 PDRN 식물성 산삼 미백 탄력 에센스 30ml" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+          <div class="body">
+            <div class="brand">딥솔브</div>
+            <div class="name">딥솔브 플럼핑 샷 앰플 PDRN 식물성 산삼 미백 탄력 에센스 30ml</div>
+            <div class="meta">산삼PDRN</div>
+            <a class="link" href="https://deepsolve.co.kr/product/%EB%94%A5%EC%86%94%EB%B8%8C-%ED%94%8C%EB%9F%BC%ED%95%91-%EC%83%B7-%EC%95%B0%ED%94%8C-pdrn-%EC%8B%9D%EB%AC%BC%EC%84%B1-%EC%82%B0%EC%82%BC-%EB%AF%B8%EB%B0%B1-%ED%83%84%EB%A0%A5-%EC%97%90%EC%84%BC%EC%8A%A4-30ml/13/category/1/display/2/?icid=MAIN.product_listmain_1" target="_blank" rel="noopener">공식몰 바로가기</a>
+          </div>
+        </div>
+        <div class="product-slot">
+          <span class="plus">+</span>
+          <span class="label">제품 추가 예정</span>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- 대분류 2: 헤어/두피 -->
+  <section class="category-section" id="hair">
+
+    <div class="subcategory-block" data-subcategory="hair-ampoule">
+      <div class="subcategory-header">
+        <h2>앰플</h2>
+        <span class="count">2개</span>
+      </div>
+      <div class="product-grid">
+        <div class="product-card">
+          <div class="thumb">
+            <img src="images/vt-pdrn-hair-serum.png" alt="VT코스메틱 피디알엔 리들샷 브러쉬 헤어 세럼" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+          <div class="body">
+            <div class="brand">VT코스메틱</div>
+            <div class="name">피디알엔 리들샷 브러쉬 헤어 세럼</div>
+            <div class="meta">산삼 유래 PDRN</div>
+            <a class="link" href="https://vt-cosmetics.com/product/detail.html?product_no=2292&cate_no=326&display_group=1" target="_blank" rel="noopener">공식몰 바로가기</a>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="thumb">
+            <img src="images/vt-pdrn-reedle-shot-hair-ampoule-700.png" alt="VT코스메틱 피디알엔 리들샷 헤어 앰플 700dL" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+          <div class="body">
+            <div class="brand">VT코스메틱</div>
+            <div class="name">피디알엔 리들샷 헤어 앰플 700dL</div>
+            <div class="meta">산삼 유래 PDRN</div>
+            <a class="link" href="https://vt-cosmetics.com/product/detail.html?product_no=1608&cate_no=326&display_group=1" target="_blank" rel="noopener">공식몰 바로가기</a>
+          </div>
+        </div>
+        <div class="product-slot">
+          <span class="plus">+</span>
+          <span class="label">제품 추가 예정</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="subcategory-block" data-subcategory="hair-spray">
+      <div class="subcategory-header">
+        <h2>스프레이</h2>
+        <span class="count">0개</span>
+      </div>
+      <div class="product-grid">
+        <div class="product-slot">
+          <span class="plus">+</span>
+          <span class="label">제품 추가 예정</span>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  뼈대 구조 · 제품 데이터 추가 예정
+</footer>
+
+<script>
+  const tabs = document.querySelectorAll('.main-tab');
+  const sections = document.querySelectorAll('.category-section');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      sections.forEach(s => s.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.target).classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
